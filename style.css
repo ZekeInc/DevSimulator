@@ -1,0 +1,515 @@
+/* Dev Simulator styles. Theme colours, buttons and pop-ups follow Memory
+   Games / Multi Puzzle / AI Dev Take Over. Graphics are kept minimal on
+   purpose: plain shapes, CSS bars and text, so it runs on anything. */
+
+:root {
+  color-scheme: light;
+  --bg: #f6f7f9;
+  --surface: #ffffff;
+  --surface-2: #eef1f5;   /* inset boxes: error message, search box */
+  --text: #1d2330;
+  --muted: #6b7280;
+  --line: #c9ced8;
+  --error: #d64545;
+  --accent: #2b59c3;
+  --on-accent: #ffffff;
+
+  /* Muted mid-tones shared with the sister apps; they read on both themes. */
+  --good: #7f9f69;   /* sage */
+  --warn: #d6a54f;   /* ochre */
+  --bad: #c0694e;    /* terracotta */
+  --info: #5f84ad;   /* slate blue */
+  --done: #4f9590;   /* teal */
+
+  /* Rarity colours, Common → Legendary (muted, readable on both themes). */
+  --r0: #8a909c;     /* Common: grey */
+  --r1: #7f9f69;     /* Uncommon: sage */
+  --r2: #5f84ad;     /* Rare: slate blue */
+  --r3: #9277b5;     /* Epic: muted violet */
+  --r4: #d6a54f;     /* Legendary: ochre */
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+}
+
+/* Dark theme (the default; set on <html data-theme="dark"> before the page draws). */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #12151c;
+  --surface: #1b2029;
+  --surface-2: #232937;
+  --text: #e6e9ef;
+  --muted: #9aa3b2;
+  --line: #353c4a;
+  --error: #ff7b7b;
+  --accent: #7ea6ff;
+  --on-accent: #12151c;
+}
+
+* { box-sizing: border-box; }
+
+html, body { height: 100%; }
+/* No pinch or double-tap zoom: the app is laid out to fit the screen.
+   Scrolling inside the work area and pop-ups still works. */
+html { touch-action: pan-x pan-y; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  overscroll-behavior: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+main {
+  max-width: 520px;
+  /* Exactly the visible height (set by ui.js), so the page itself never scrolls. */
+  height: 100%;
+  height: 100dvh;
+  height: var(--app-h, 100dvh);
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding:
+    calc(env(safe-area-inset-top) + 10px)
+    calc(env(safe-area-inset-right) + 12px)
+    calc(env(safe-area-inset-bottom) + 12px)
+    calc(env(safe-area-inset-left) + 12px);
+}
+
+[hidden] { display: none !important; }
+
+button {
+  font: inherit;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+button:active:not(:disabled) { transform: scale(0.97); }
+button:disabled { cursor: default; opacity: 0.5; }
+@media (hover: hover) { button:hover:not(:disabled) { border-color: var(--accent); } }
+@media (prefers-reduced-motion: reduce) { button:active:not(:disabled) { transform: none; } }
+
+/* ===================== Top bar ===================== */
+
+.topbar {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 40px;
+}
+.topbar h1 {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: 1.15rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.icon-btn {
+  width: 44px;
+  height: 40px;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border-radius: 12px;
+  color: var(--accent);
+}
+.icon-btn svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* Show the icon for the theme you'd switch to. */
+:root[data-theme="dark"] .icon-moon,
+:root:not([data-theme="dark"]) .icon-sun { display: none; }
+
+/* ===================== Status and bars ===================== */
+
+.status {
+  display: grid;
+  gap: 5px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  font-variant-numeric: tabular-nums;
+}
+.stat-line {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+.stat-line .money { color: var(--text); font-weight: 700; }
+.stat-line .money.negative { color: var(--error); }
+
+.meter {
+  display: grid;
+  grid-template-columns: 6.6em 1fr auto;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.8rem;
+}
+.meter-label { color: var(--muted); white-space: nowrap; }
+.meter-value { min-width: 4.5em; text-align: right; }
+.bar {
+  display: block;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+.fill {
+  display: block;
+  height: 100%;
+  width: 0;
+  border-radius: 4px;
+  background: var(--info);
+  transition: width 0.25s ease;
+}
+@media (prefers-reduced-motion: reduce) { .fill { transition: none; } }
+#time-meter .fill { background: var(--good); }
+#goal-meter .fill { background: var(--accent); }
+.meter.xp { grid-template-columns: 1fr auto; }
+.meter[data-level="mid"] .fill { background: var(--warn); }
+.meter[data-level="high"] .fill { background: var(--bad); }
+.meter[data-level="high"] .meter-value { color: var(--error); font-weight: 600; }
+.meter[data-level="done"] .fill { background: var(--done); }
+
+/* Bills line and End day, at the bottom of the status card. */
+.bills-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 2px;
+}
+.bills-btn {
+  flex: 1;
+  min-width: 0;
+  min-height: 34px;
+  padding: 0 8px;
+  border: none;
+  background: var(--surface-2);
+  color: var(--muted);
+  font-size: 0.75rem;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.end-day {
+  flex: 0 0 auto;
+  min-height: 34px;
+  padding: 0 14px;
+  font-weight: 700;
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+/* ===================== Work area ===================== */
+
+/* Takes the space left over and scrolls inside, so the page never scrolls. */
+.panel {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+}
+.view { display: grid; gap: 8px; align-content: start; }
+.card-list { display: grid; gap: 8px; }
+
+.tag {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: var(--surface-2);
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+/* Rarity and difficulty colours: .r0 (Common / Easy) to .r4 (Legendary / Nightmare). */
+.r0 { color: var(--r0); }
+.r1 { color: var(--r1); }
+.r2 { color: var(--r2); }
+.r3 { color: var(--r3); }
+.r4 { color: var(--r4); }
+.tag.good { color: var(--good); }
+.tag.info { color: var(--info); }
+
+.card {
+  display: grid;
+  gap: 4px;
+  padding: 10px;
+  border-radius: 12px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+.card.locked { opacity: 0.6; }
+.card.automated { border-color: var(--done); }
+/* Rarity shows as a coloured left edge on Dev Tube cards. */
+.card.rarity { border-left-width: 4px; }
+.card.rarity.r0 { border-left-color: var(--r0); }
+.card.rarity.r1 { border-left-color: var(--r1); }
+.card.rarity.r2 { border-left-color: var(--r2); }
+.card.rarity.r3 { border-left-color: var(--r3); }
+.card.rarity.r4 { border-left-color: var(--r4); }
+.card-title { font-weight: 700; color: var(--text); }
+.card-line { color: var(--muted); font-size: 0.8rem; line-height: 1.35; }
+.card-tags { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.card-tags .right { margin-left: auto; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
+.card-note { font-size: 0.78rem; color: var(--muted); }
+.card-note.bad { color: var(--error); }
+.card-note.good { color: var(--done); }
+
+/* Task numbers: Time, Payment, AI Usage. */
+.task-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 2px;
+  font-variant-numeric: tabular-nums;
+}
+.task-stats div {
+  display: grid;
+  padding: 4px 6px;
+  border-radius: 8px;
+  background: var(--surface-2);
+}
+.task-stats small { color: var(--muted); font-size: 0.68rem; }
+.task-stats b { font-size: 0.88rem; }
+.task-stats .pay b { color: var(--good); }
+.task-stats .ai b { color: var(--warn); }
+
+.card-buttons { display: flex; gap: 6px; margin-top: 4px; }
+.card-buttons button {
+  flex: 1;
+  min-height: 40px;
+  padding: 0 8px;
+  font-weight: 600;
+}
+.card-buttons button.primary { color: var(--accent); border-color: var(--accent); }
+.card-buttons button.automate { color: var(--done); }
+.card-buttons button.automate[aria-pressed="true"] { background: var(--done); border-color: var(--done); color: var(--on-accent); }
+
+/* Tasks: the Coding / Skills for AI switch and the Coding Type menu. */
+.task-filters { display: flex; gap: 8px; align-items: stretch; }
+.segmented {
+  flex: 1 1 auto;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 3px;
+  gap: 3px;
+  border-radius: 10px;
+  background: var(--surface-2);
+}
+.seg {
+  min-height: 34px;
+  padding: 0 6px;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.seg[aria-pressed="true"] { background: var(--surface); color: var(--text); box-shadow: 0 1px 3px rgb(0 0 0 / 0.15); }
+/* 16px or more, or iOS zooms in when the menu is tapped. */
+select {
+  flex: 0 1 9.5em;
+  min-width: 0;
+  min-height: 40px;
+  padding: 0 6px;
+  font: inherit;
+  font-size: 16px;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.agents-line { margin: 0; font-size: 0.8rem; color: var(--muted); }
+.empty { color: var(--muted); text-align: center; margin: 24px 8px; line-height: 1.4; }
+
+/* Dev Tube */
+.devtube-brand { font-weight: 800; font-size: 1.05rem; letter-spacing: -0.02em; }
+.devtube-brand span {
+  margin-left: 2px;
+  padding: 0 5px;
+  border-radius: 6px;
+  background: var(--bad);
+  color: #fff;
+}
+.level-line { display: flex; justify-content: space-between; gap: 8px; font-size: 0.8rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.xp-bar { display: block; height: 6px; border-radius: 3px; background: var(--surface-2); overflow: hidden; }
+.xp-bar .fill { background: var(--accent); }
+.video {
+  display: grid;
+  gap: 1px;
+  width: 100%;
+  padding: 6px 10px;
+  text-align: left;
+}
+.video-title { font-size: 0.82rem; font-weight: 600; }
+.video-meta { font-size: 0.72rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.videos { display: grid; gap: 6px; margin-top: 4px; }
+
+/* Shop */
+.shop-group { margin: 6px 0 0; font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.card.owned { opacity: 0.7; }
+
+/* ===================== Message and tab bar ===================== */
+
+.message {
+  margin: 0;
+  font-weight: 600;
+  text-align: center;
+  font-size: 0.88rem;
+  /* Always room for two lines, so a message appearing doesn't move things. */
+  line-height: 1.3;
+  min-height: 2.6em;
+}
+.message.good { color: var(--good); }
+.message.bad { color: var(--error); }
+
+.tabbar {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.tabbar button {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 1px;
+  min-height: 54px;
+  padding: 4px 2px;
+  font-weight: 600;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.tabbar svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.tabbar small { font-size: 0.66rem; font-weight: 400; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.tabbar button[aria-selected="true"] { color: var(--accent); border-color: var(--accent); background: var(--surface-2); }
+
+/* ===================== Pop-ups ===================== */
+
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgb(0 0 0 / 0.45);
+}
+.rules {
+  position: relative;
+  width: min(100%, 420px);
+  max-height: 100%;
+  overflow: auto;
+  background: var(--surface);
+  border-radius: 14px;
+  padding: 18px 20px;
+  line-height: 1.45;
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.25);
+}
+.rules:focus { outline: none; }
+.rules h2 { margin: 0 0 8px; font-size: 1.2rem; }
+.rules h3 { margin: 14px 0 4px; font-size: 1rem; }
+.rules p { margin: 8px 0; }
+.rules p.bad { color: var(--error); }
+.rules p.good { color: var(--good); }
+.rules p.quote { font-style: italic; border-left: 3px solid var(--line); padding-left: 10px; }
+/* App version in the top right corner of How to play. */
+.app-version {
+  position: absolute;
+  top: 12px;
+  right: 14px;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+.rules button {
+  width: 100%;
+  min-height: 44px;
+  margin-top: 8px;
+  background: var(--accent);
+  color: var(--on-accent);
+  border-color: var(--accent);
+  font-weight: 600;
+}
+.rules button.secondary { background: var(--surface); color: var(--error); border-color: var(--line); }
+.modal-buttons { display: grid; grid-template-columns: 1fr 2fr; gap: 8px; }
+.dialog-buttons { display: grid; }
+
+.rows { width: 100%; margin: 8px 0; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 0.88rem; }
+.rows td { padding: 4px 2px; border-bottom: 1px solid var(--line); }
+.rows td.num { text-align: right; white-space: nowrap; padding-left: 8px; }
+.rows tr.head td { font-weight: 700; color: var(--muted); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; padding-top: 10px; }
+.rows tr.total td { font-weight: 700; border-bottom: none; }
+.rows tr.good td.num { color: var(--good); }
+.rows tr.bad td.num { color: var(--error); }
+
+/* ===================== Small and short screens ===================== */
+
+@media (max-width: 360px) {
+  main { gap: 6px; padding-left: calc(env(safe-area-inset-left) + 8px); padding-right: calc(env(safe-area-inset-right) + 8px); }
+  .topbar h1 { font-size: 1rem; }
+  .icon-btn { width: 38px; }
+  .meter { grid-template-columns: 5.4em 1fr auto; gap: 6px; font-size: 0.75rem; }
+  .seg { font-size: 0.78rem; }
+  select { flex-basis: 7.5em; }
+}
+
+@media (max-height: 640px) {
+  main { gap: 6px; }
+  .status { gap: 3px; padding: 6px 10px; }
+  .tabbar button { min-height: 46px; }
+  .tabbar small { display: none; }
+  .message { min-height: 1.3em; font-size: 0.82rem; }
+}
+
+/* Landscape phones: status, message and tabs on the left, work area on the right. */
+@media (orientation: landscape) and (max-height: 600px) {
+  main {
+    max-width: 900px;
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    grid-template-rows: auto auto 1fr auto;
+    column-gap: 12px;
+    row-gap: 6px;
+  }
+  .topbar { grid-column: 1; grid-row: 1; min-height: 36px; }
+  .icon-btn { height: 36px; }
+  .status { grid-column: 1; grid-row: 2; }
+  .message { grid-column: 1; grid-row: 3; align-self: center; }
+  .tabbar { grid-column: 1; grid-row: 4; }
+  .tabbar button { min-height: 44px; }
+  .tabbar small { display: none; }
+  .panel { grid-column: 2; grid-row: 1 / 5; }
+}

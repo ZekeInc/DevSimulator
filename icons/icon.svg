@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- App icon: a code bracket turning into a small robot head (dev → AI). Source for the PNGs. -->
+  <rect width="512" height="512" rx="96" fill="#12151c"/>
+  <path d="M170 156l-80 100 80 100" fill="none" stroke="#e6e9ef" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="234" y="176" width="200" height="160" rx="36" fill="none" stroke="#7ea6ff" stroke-width="26"/>
+  <path d="M334 176v-46" stroke="#7ea6ff" stroke-width="22" stroke-linecap="round"/>
+  <circle cx="334" cy="118" r="18" fill="#d6a54f"/>
+  <circle cx="292" cy="250" r="20" fill="#7f9f69"/>
+  <circle cx="376" cy="250" r="20" fill="#7f9f69"/>
+  <path d="M290 300h88" stroke="#7ea6ff" stroke-width="18" stroke-linecap="round"/>
+</svg>
