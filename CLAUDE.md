@@ -19,7 +19,7 @@ one SVG icon) so it runs on anything.
 | `theme.js` | Light/dark toggle, same as the sister apps. Dark is the default; an inline script in `<head>` applies it before the page draws |
 | `ui.js` | Page helpers from the sister apps: `--app-h` screen fitting, `UI.popup`, `UI.message`, `UI.buzz`, `UI.VERSION` |
 | `config.js` | **Every tuning number** (`Config`): levels, rarity, AI skill unlock level, XP, time cuts, automation, money trouble |
-| `content.js` | Game data (`Content`): Coding Types, difficulties, tasks, Dev Tube videos, Shop items, expenses |
+| `content.js` | Game data (`Content`): Coding Types (incl. machine types), difficulties, tasks, Dev Tube videos, Shop items, expenses |
 | `jokes.js` | Every joke and flavour line (`Jokes`), grouped by where it shows. Add a line of text to add a joke |
 | `economy.js` | All the rules (`Economy`). No DOM |
 | `game-app.js` | The screen: draws the state, handles taps, runs pop-ups, saves |
@@ -55,7 +55,9 @@ All numbers are in `config.js` and `content.js`.
 - **Workday:** 8 hours from 9:00 AM (+1 h for each workday Shop item). The clock only moves when you
   act; an action that doesn't fit in the time left can't be started. **End day** asks first with 1 h or
   more left.
-- **Coding Types** (6): each has a level 1–20 and XP. XP to the next level = `XP_BASE + XP_PER_LEVEL ×
+- **Coding Types** (5): Coding and 3D Modeling are open from the start; 3D Printing, Laser Cutting and
+  CNC Milling each have a `machine` (a Shop item with `effects.opensType`) and stay locked until it's
+  bought (`typeOpen`, `machineFor`). Each has a level 1–20 and XP. XP to the next level = `XP_BASE + XP_PER_LEVEL ×
   level`. **Rarity** every 4 levels: Common, Uncommon, Rare, Epic, Legendary.
 - **Task time** = base × `max(MIN_TIME_SHARE, 1 − TIME_CUT_PER_LEVEL × (level − 1))` × desk upgrades,
   rounded to 5 minutes.
@@ -73,12 +75,13 @@ All numbers are in `config.js` and `content.js`.
   uses `AUTOMATED_AI_USAGE_MULTIPLIER` × the task's AI Usage. AI skill tasks can't be automated.
 - **Shop:** one-off items with effects that add up (`effects` in `content.js`). AI items need the first
   AI skill.
-- **Expenses:** daily every night, weekly every 5th workday, monthly every 20th workday with the AI
+- **Expenses:** a bill with `needs` (a Shop item id) is machine upkeep, charged only while owned
+  (`periodBills`). Daily every night, weekly every 5th workday, monthly every 20th workday with the AI
   usage bill. Below $0: `CREDIT_CARD_DAILY_INTEREST` + `OVERDRAFT_FEE` each night. No game over.
-- **Goal:** an AI skill in every Coding Type → the ending pop-up (once), then play on.
+- **Goal:** an AI skill in every Coding Type (so every machine is needed) → the ending pop-up (once), then play on.
 
-**Balance check (v1.0):** `node tools/balance-sim.js` finishes in about 35 workdays and ~265 actions
-(first AI skill around day 11). At the sister game's ~4.5 s per action that's about 20 minutes.
+**Balance check (v1.0):** `node tools/balance-sim.js` finishes in about 31 workdays and ~235 actions
+(first AI skill around day 11). At the sister game's ~4.5 s per action that's about 18 minutes.
 
 ## Conventions
 
@@ -116,10 +119,10 @@ Same as the sister apps:
 
 There is no test framework. Check changes by:
 - Running logic in Node, e.g.
-  `node -e "const E=require('./economy.js'); const s=E.newGame(); console.log(E.doTask(s,'html-1'))"`,
+  `node -e "const E=require('./economy.js'); const s=E.newGame(); console.log(E.doTask(s,'code-1'))"`,
   and `node tools/balance-sim.js` after changing numbers.
 - Serving the folder (`python3 -m http.server`) and driving it with Playwright using phone sizes: the
   owner's Samsung Galaxy S24 (`360 × 780`, plus shorter heights for the browser bars, and `780 × 360`
   landscape), `320 × 568` (iPhone SE) and `390 × 844` (iPhone 13). Check every tab for page errors and no
   page overflow, in both themes. To see late-game screens, put a prepared save (made in Node with
-  `economy.js`) in `localStorage` before loading, e.g. two Coding Types at level 20 and one AI skill.
+  `economy.js`) in `localStorage` before loading, e.g. two Coding Types at level 20, one AI skill and the 3D printer.

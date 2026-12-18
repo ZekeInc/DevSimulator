@@ -11,13 +11,14 @@
 
   // ---------- Coding Types ----------
   // Each one has its own level (raised on Dev Tube) and its own tasks.
+  // Coding and 3D Modeling are open from the start. A type with `machine`
+  // opens when that Shop item is bought (see the 'machines' group below).
   const CODING_TYPES = [
-    { id: 'html', name: 'HTML & CSS' },
-    { id: 'js', name: 'JavaScript' },
-    { id: 'python', name: 'Python' },
-    { id: 'sql', name: 'SQL' },
-    { id: 'git', name: 'Git' },
-    { id: 'devops', name: 'DevOps' },
+    { id: 'code', name: 'Coding' },
+    { id: 'model', name: '3D Modeling' },
+    { id: 'print', name: '3D Printing', machine: 'printer' },
+    { id: 'laser', name: 'Laser Cutting', machine: 'laser-cutter' },
+    { id: 'cnc', name: 'CNC Milling', machine: 'cnc-router' },
   ];
 
   // ---------- Difficulty ----------
@@ -44,63 +45,55 @@
   // ---------- Tasks ----------
   // kind 'coding' = Coding Type Tasks; kind 'ai' = Develop Skills for AI Tasks.
   // Tasks are reusable: do them as often as you like.
+  // Tasks of a machine Coding Type need that machine (bought in the Shop).
   // Doing any 'ai' task of a Coding Type the first time gives the AI that
-  // skill, and from then on that Coding Type's coding tasks can be automated
+  // skill, and from then on that Coding Type's paid tasks can be automated
   // (the 'ai' tasks themselves can't: teaching the AI is still your job).
   const TASKS = [
-    // HTML & CSS
-    { id: 'html-1', type: 'html', kind: 'coding', difficulty: 1, name: 'Center a div', line: 'Forty minutes of trying things, five seconds of it suddenly working.' },
-    { id: 'html-2', type: 'html', kind: 'coding', difficulty: 2, name: 'Make the logo bigger', line: 'Then smaller. Then make it "pop".' },
-    { id: 'html-3', type: 'html', kind: 'coding', difficulty: 3, name: "Fix the layout on the CEO's phone", line: 'It is a phone from 2014. It is the only phone that matters.' },
-    { id: 'html-4', type: 'html', kind: 'coding', difficulty: 4, name: 'Build the landing page from a napkin sketch', line: 'The napkin has a coffee ring. Is that a button?' },
-    { id: 'html-5', type: 'html', kind: 'coding', difficulty: 5, name: 'Match the design exactly in every browser', line: 'Pixel perfect. Including the one browser the client still uses.' },
-    { id: 'html-ai-1', type: 'html', kind: 'ai', difficulty: 4, name: 'Teach the AI to center a div', line: 'Humanity\'s greatest problem, handed over at last.' },
-    { id: 'html-ai-2', type: 'html', kind: 'ai', difficulty: 5, name: 'Train the AI on the 90-page brand guide', line: 'Page 61 is just the word "synergy" in four greys.' },
+    // Coding
+    { id: 'code-1', type: 'code', kind: 'coding', difficulty: 1, name: 'Center a div', line: 'Forty minutes of trying things, five seconds of it suddenly working.' },
+    { id: 'code-2', type: 'code', kind: 'coding', difficulty: 2, name: 'Add the missing WHERE clause', line: 'Before anyone notices every user is now called "Dave".' },
+    { id: 'code-3', type: 'code', kind: 'coding', difficulty: 3, name: 'Update one npm package', line: 'And its 1,400 closest friends.' },
+    { id: 'code-4', type: 'code', kind: 'coding', difficulty: 4, name: "Rewrite the app in this week's framework", line: "Next week's framework is already trending." },
+    { id: 'code-5', type: 'code', kind: 'coding', difficulty: 5, name: 'Survive a Friday afternoon deploy', line: 'Your weekend plans have been rolled back.' },
+    { id: 'code-ai-1', type: 'code', kind: 'ai', difficulty: 4, name: 'Teach the AI to center a div', line: "Humanity's greatest problem, handed over at last." },
+    { id: 'code-ai-2', type: 'code', kind: 'ai', difficulty: 5, name: 'Let the AI review pull requests', line: 'It approves its own. So did you, to be fair.' },
 
-    // JavaScript
-    { id: 'js-1', type: 'js', kind: 'coding', difficulty: 1, name: "Fix 'undefined is not a function'", line: 'It was a function yesterday.' },
-    { id: 'js-2', type: 'js', kind: 'coding', difficulty: 2, name: 'Add a loading spinner', line: 'It spins forever, which is technically accurate.' },
-    { id: 'js-3', type: 'js', kind: 'coding', difficulty: 3, name: 'Update one npm package', line: 'And its 1,400 closest friends.' },
-    { id: 'js-4', type: 'js', kind: 'coding', difficulty: 4, name: "Rewrite the app in this week's framework", line: 'Next week\'s framework is already trending.' },
-    { id: 'js-5', type: 'js', kind: 'coding', difficulty: 5, name: 'Find the memory leak in a 6-year-old web app', line: 'The tab uses more memory than your first computer had disk.' },
-    { id: 'js-ai-1', type: 'js', kind: 'ai', difficulty: 4, name: "Teach the AI which framework is this week's", line: 'It needs retraining every Tuesday.' },
-    { id: 'js-ai-2', type: 'js', kind: 'ai', difficulty: 5, name: 'Give the AI a node_modules folder', line: 'It has been quiet for a while. Too quiet.' },
+    // 3D Modeling
+    { id: 'model-1', type: 'model', kind: 'coding', difficulty: 1, name: 'Model a replacement knob', line: 'Measured twice. Modelled three times. Still 0.2 mm too tight.' },
+    { id: 'model-2', type: 'model', kind: 'coding', difficulty: 2, name: 'Design a phone stand', line: 'The internet only has 40,000 of them. It needs one more.' },
+    { id: 'model-3', type: 'model', kind: 'coding', difficulty: 3, name: 'Model a part from a blurry photo', line: 'The photo has a thumb in it. The thumb is in the model now.' },
+    { id: 'model-4', type: 'model', kind: 'coding', difficulty: 4, name: "Turn the client's napkin sketch into a model", line: 'The napkin has a coffee ring. Is that a hole?' },
+    { id: 'model-5', type: 'model', kind: 'coding', difficulty: 5, name: 'Fix a mesh with 40,000 broken edges', line: 'Downloaded from a site called FreeModelsDefinitelyFine.' },
+    { id: 'model-ai-1', type: 'model', kind: 'ai', difficulty: 4, name: 'Teach the AI what "more ergonomic" means', line: 'Nobody knows. The AI will at least sound sure.' },
+    { id: 'model-ai-2', type: 'model', kind: 'ai', difficulty: 5, name: 'Train the AI on your whole parts folder', line: 'Including "bracket_final_FINAL_v7.stl".' },
 
-    // Python
-    { id: 'python-1', type: 'python', kind: 'coding', difficulty: 1, name: 'Fix an IndentationError', line: 'Tabs and spaces, together at last, fighting.' },
-    { id: 'python-2', type: 'python', kind: 'coding', difficulty: 2, name: 'Write a script to rename 400 files', line: 'It renamed 400 files. Not those 400 files.' },
-    { id: 'python-3', type: 'python', kind: 'coding', difficulty: 3, name: "Read the finance team's spreadsheet", line: 'Merged cells. Colour-coded meaning. One tab called "DONT".' },
-    { id: 'python-4', type: 'python', kind: 'coding', difficulty: 4, name: 'Speed up the 9-hour report', line: 'Someone made a loop inside a loop inside a loop.' },
-    { id: 'python-5', type: 'python', kind: 'coding', difficulty: 5, name: 'Untangle a Python 2 script nobody owns', line: 'It runs payroll. Nobody knows how.' },
-    { id: 'python-ai-1', type: 'python', kind: 'ai', difficulty: 4, name: 'Teach the AI to use the virtual environment', line: 'It installed everything globally anyway.' },
-    { id: 'python-ai-2', type: 'python', kind: 'ai', difficulty: 5, name: 'Turn all your scripts into one AI skill', line: 'It understands them better than you do. Low bar.' },
+    // 3D Printing (needs the 3D printer)
+    { id: 'print-1', type: 'print', kind: 'coding', difficulty: 1, name: 'Print a Benchy for a client', line: 'They just want a Benchy. Everyone just wants a Benchy.' },
+    { id: 'print-2', type: 'print', kind: 'coding', difficulty: 2, name: 'Print 50 cable clips', line: 'Clip 37 came off the bed and is somewhere in the printer now.' },
+    { id: 'print-3', type: 'print', kind: 'coding', difficulty: 3, name: 'Print a cosplay helmet in 14 parts', line: 'Part 9 is a slightly different shade of grey. It is now "weathered".' },
+    { id: 'print-4', type: 'print', kind: 'coding', difficulty: 4, name: 'Get the first layer right', line: 'Level the bed. Level it again. Ignore the bed. Pray.' },
+    { id: 'print-5', type: 'print', kind: 'coding', difficulty: 5, name: 'Print overnight without spaghetti', line: 'You woke up at 3 AM to check. Twice.' },
+    { id: 'print-ai-1', type: 'print', kind: 'ai', difficulty: 4, name: 'Teach the AI to spot spaghetti on the camera', line: 'It also flags your cat. Fair.' },
+    { id: 'print-ai-2', type: 'print', kind: 'ai', difficulty: 5, name: 'Let the AI run the print farm', line: 'It has named every printer. It has favourites.' },
 
-    // SQL
-    { id: 'sql-1', type: 'sql', kind: 'coding', difficulty: 1, name: 'Add the missing WHERE clause', line: 'Before anyone notices every user is now called "Dave".' },
-    { id: 'sql-2', type: 'sql', kind: 'coding', difficulty: 2, name: "Build the sales team's quick report", line: '"Quick" is doing a lot of work in that sentence.' },
-    { id: 'sql-3', type: 'sql', kind: 'coding', difficulty: 3, name: 'Add an index to the table everyone joins', line: 'The query went from 40 seconds to 40 milliseconds. Nobody says thanks.' },
-    { id: 'sql-4', type: 'sql', kind: 'coding', difficulty: 4, name: 'Migrate the database during business hours', line: 'The business did not have hours, it turns out. It had customers.' },
-    { id: 'sql-5', type: 'sql', kind: 'coding', difficulty: 5, name: 'Explain why revenue shows as negative', line: 'It was a JOIN. It is always a JOIN.' },
-    { id: 'sql-ai-1', type: 'sql', kind: 'ai', difficulty: 4, name: 'Teach the AI to always use a WHERE clause', line: 'It learned faster than you did.' },
-    { id: 'sql-ai-2', type: 'sql', kind: 'ai', difficulty: 5, name: 'Give the AI read-only database access', line: 'It has asked for write access eleven times.' },
+    // Laser Cutting (needs the laser cutter)
+    { id: 'laser-1', type: 'laser', kind: 'coding', difficulty: 1, name: 'Engrave a name on a cutting board', line: 'Spelled right. Checked four times. Spelled right.' },
+    { id: 'laser-2', type: 'laser', kind: 'coding', difficulty: 2, name: 'Cut 100 wedding place cards', line: 'Uncle Gary is now "Uncle Gray". Nobody will notice.' },
+    { id: 'laser-3', type: 'laser', kind: 'coding', difficulty: 3, name: 'Engrave a photo on slate', line: "It's their dog. It looks like a different, sadder dog." },
+    { id: 'laser-4', type: 'laser', kind: 'coding', difficulty: 4, name: 'Cut a living hinge that bends', line: 'It bends. Once. Then it is two pieces.' },
+    { id: 'laser-5', type: 'laser', kind: 'coding', difficulty: 5, name: 'Cut acrylic without the smoke alarm', line: 'The neighbours have started calling it "the incident".' },
+    { id: 'laser-ai-1', type: 'laser', kind: 'ai', difficulty: 4, name: 'Teach the AI to tell wood from fire', line: 'An important skill for a laser.' },
+    { id: 'laser-ai-2', type: 'laser', kind: 'ai', difficulty: 5, name: 'Let the AI fit parts on each sheet', line: 'It wastes less plywood than you. It mentions this.' },
 
-    // Git
-    { id: 'git-1', type: 'git', kind: 'coding', difficulty: 1, name: 'Undo the last commit', line: 'And the one before it, by accident.' },
-    { id: 'git-2', type: 'git', kind: 'coding', difficulty: 2, name: 'Fix a merge conflict in a lock file', line: 'Six thousand lines of <<<<<<< HEAD.' },
-    { id: 'git-3', type: 'git', kind: 'coding', difficulty: 3, name: 'Find who broke main', line: 'git blame says it was you. git blame is rude.' },
-    { id: 'git-4', type: 'git', kind: 'coding', difficulty: 4, name: 'Remove a leaked password from history', line: 'The password was "password". It still had to go.' },
-    { id: 'git-5', type: 'git', kind: 'coding', difficulty: 5, name: "Untangle 47 branches called 'final-v2'", line: 'final-v2, final-v2-real, final-v2-real-USE-THIS...' },
-    { id: 'git-ai-1', type: 'git', kind: 'ai', difficulty: 4, name: "Teach the AI to write commit messages better than 'fix'", line: 'Its first message: "fix (but descriptive)".' },
-    { id: 'git-ai-2', type: 'git', kind: 'ai', difficulty: 5, name: 'Let the AI review pull requests', line: 'It approves its own. So did you, to be fair.' },
-
-    // DevOps
-    { id: 'devops-1', type: 'devops', kind: 'coding', difficulty: 1, name: 'Restart the server', line: 'Have you tried turning it off and on again? Now you have.' },
-    { id: 'devops-2', type: 'devops', kind: 'coding', difficulty: 2, name: 'Renew the SSL certificate', line: 'On the day it expires. As tradition demands.' },
-    { id: 'devops-3', type: 'devops', kind: 'coding', difficulty: 3, name: 'Write a Dockerfile that works off your machine', line: '"Works on my machine." Now we ship your machine.' },
-    { id: 'devops-4', type: 'devops', kind: 'coding', difficulty: 4, name: 'Fix the build that has been red since March', line: 'Everyone stopped seeing the colour red in April.' },
-    { id: 'devops-5', type: 'devops', kind: 'coding', difficulty: 5, name: 'Survive a Friday afternoon deploy', line: 'Your weekend plans have been rolled back.' },
-    { id: 'devops-ai-1', type: 'devops', kind: 'ai', difficulty: 4, name: 'Teach the AI to read the logs', line: 'It found the error on line 2 of 4 million. You never would have.' },
-    { id: 'devops-ai-2', type: 'devops', kind: 'ai', difficulty: 5, name: 'Give the AI the on-call pager', line: 'It does not sleep. It does sigh, somehow.' },
+    // CNC Milling (needs the CNC router)
+    { id: 'cnc-1', type: 'cnc', kind: 'coding', difficulty: 1, name: 'Cut a sign from pine', line: '"Live Laugh Love". You are not proud.' },
+    { id: 'cnc-2', type: 'cnc', kind: 'coding', difficulty: 2, name: 'Flatten a wood slab', line: 'The slab is flat. Your hearing is also flatter.' },
+    { id: 'cnc-3', type: 'cnc', kind: 'coding', difficulty: 3, name: 'Carve a guitar body', line: "It's a guitar shape. Whether it's a guitar is the client's problem." },
+    { id: 'cnc-4', type: 'cnc', kind: 'coding', difficulty: 4, name: 'Mill an aluminum bracket', line: 'Chips everywhere. In your hair. In your lunch.' },
+    { id: 'cnc-5', type: 'cnc', kind: 'coding', difficulty: 5, name: 'Recover from a broken bit at full speed', line: 'You found most of the bit. Most.' },
+    { id: 'cnc-ai-1', type: 'cnc', kind: 'ai', difficulty: 4, name: 'Teach the AI to write G-code', line: 'Its first program went straight down. Through the table.' },
+    { id: 'cnc-ai-2', type: 'cnc', kind: 'ai', difficulty: 5, name: 'Let the AI watch the spindle', line: 'It never blinks. You blink a lot. Mostly from sawdust.' },
   ];
 
   // ---------- Dev Tube ----------
@@ -121,8 +114,10 @@
   //   agents        more AI agents (automation slots)
   //   aiUsageCut    share cut from all AI Usage
   //   agentTimeCut  share cut from automated task times (desk upgrades only help you, not the AI)
+  //   opensType     a Coding Type id: buying this machine opens that Coding Type
   // `needsAI: true` = can't be bought until your first AI skill is done.
   const SHOP_GROUPS = [
+    { id: 'machines', name: 'Machines' },
     { id: 'desk', name: 'Desk setup' },
     { id: 'learning', name: 'Learning' },
     { id: 'day', name: 'Longer workday' },
@@ -130,9 +125,13 @@
     { id: 'ai', name: 'AI' },
   ];
   const SHOP_ITEMS = [
-    { id: 'monitor', group: 'desk', name: 'Second monitor', cost: 250, text: 'One for code, one for Dev Tube. Tasks 8% faster.', effects: { taskTimeCut: 0.08 } },
+    { id: 'printer', group: 'machines', name: '3D printer', cost: 800, text: 'Opens 3D Printing tasks and videos. Comes with a free Benchy.', effects: { opensType: 'print' } },
+    { id: 'laser-cutter', group: 'machines', name: 'Laser cutter', cost: 3000, text: 'Opens Laser Cutting. The smoke alarm is not included, but will be involved.', effects: { opensType: 'laser' } },
+    { id: 'cnc-router', group: 'machines', name: 'CNC router', cost: 7000, text: 'Opens CNC Milling. Ear protection sold separately (it should not be).', effects: { opensType: 'cnc' } },
+
+    { id: 'monitor', group: 'desk', name: 'Second monitor', cost: 250, text: 'One for work, one for Dev Tube. Tasks 8% faster.', effects: { taskTimeCut: 0.08 } },
     { id: 'keyboard', group: 'desk', name: 'RGB mechanical keyboard', cost: 450, text: 'Everyone knows RGB adds speed. Tasks 10% faster.', effects: { taskTimeCut: 0.1 } },
-    { id: 'chair', group: 'desk', name: 'Gaming chair', cost: 900, text: 'Racing stripes for racing code. Tasks 10% faster.', effects: { taskTimeCut: 0.1 } },
+    { id: 'chair', group: 'desk', name: 'Gaming chair', cost: 900, text: 'Racing stripes for racing work. Tasks 10% faster.', effects: { taskTimeCut: 0.1 } },
     { id: 'standing-desk', group: 'desk', name: 'Standing desk', cost: 1600, text: 'You will sit at it. Tasks 8% faster anyway.', effects: { taskTimeCut: 0.08 } },
 
     { id: 'headphones', group: 'learning', name: 'Noise-cancelling headphones', cost: 200, text: 'Cancels the noise of your own doubts. Videos 10% shorter.', effects: { videoTimeCut: 0.1 } },
@@ -148,7 +147,7 @@
     { id: 'gpu', group: 'ai', name: 'Used gaming GPU', cost: 6000, needsAI: true, text: 'Previously mined crypto. Now mines your job. +1 AI agent.', effects: { agents: 1 } },
     { id: 'ai-pro', group: 'ai', name: 'AI plan: Pro', cost: 5000, needsAI: true, text: 'Same AI, but it says "certainly!" more. AI Usage 25% cheaper.', effects: { aiUsageCut: 0.25 } },
     { id: 'gpu-2', group: 'ai', name: 'Second GPU', cost: 14000, needsAI: true, text: 'Your office is now the warmest room in the building. +1 AI agent.', effects: { agents: 1 } },
-    { id: 'prompt-cache', group: 'ai', name: 'Prompt caching', cost: 12000, needsAI: true, text: 'The AI stops re-reading the whole codebase every time. Automated tasks 25% faster.', effects: { agentTimeCut: 0.25 } },
+    { id: 'prompt-cache', group: 'ai', name: 'Prompt caching', cost: 12000, needsAI: true, text: 'The AI stops re-reading every file every time. Automated tasks 25% faster.', effects: { agentTimeCut: 0.25 } },
     { id: 'ai-enterprise', group: 'ai', name: 'AI plan: Enterprise', cost: 20000, needsAI: true, text: 'Price: "contact sales". You did. AI Usage 25% cheaper again.', effects: { aiUsageCut: 0.25 } },
     { id: 'rack', group: 'ai', name: 'Server rack in the closet', cost: 35000, needsAI: true, text: 'The coats have been evicted. +2 AI agents.', effects: { agents: 2 } },
   ];
@@ -156,7 +155,8 @@
   // ---------- Expenses ----------
   // Real-world bills, mildly exaggerated. Daily bills are paid at the end of
   // every workday, weekly at the end of each week, monthly at the end of each
-  // month (with the AI usage bill). Amounts in dollars.
+  // month (with the AI usage bill). Amounts in dollars. A bill with `needs`
+  // (a Shop item id) is only charged once you own that item: machine upkeep.
   const EXPENSES = {
     daily: [
       { name: 'Coffee (load-bearing)', amount: 6 },
@@ -167,6 +167,8 @@
       { name: 'Groceries (mostly energy drinks)', amount: 120 },
       { name: 'Gas for the commute', amount: 45 },
       { name: "Streaming services you forgot you have", amount: 28 },
+      { name: "Filament in colours you'll never use", amount: 30, needs: 'printer' },
+      { name: 'Router bits (you broke another)', amount: 45, needs: 'cnc-router' },
     ],
     monthly: [
       { name: 'Rent: a studio the size of a server rack', amount: 1100 },
@@ -174,6 +176,7 @@
       { name: 'Phone and internet', amount: 110 },
       { name: 'Gym membership (unused, emotionally important)', amount: 40 },
       { name: 'Cloud bill from a tutorial you never shut down', amount: 35 },
+      { name: 'Laser air filter (smells of burnt plywood)', amount: 60, needs: 'laser-cutter' },
     ],
   };
 

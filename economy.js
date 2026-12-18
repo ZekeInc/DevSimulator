@@ -33,6 +33,10 @@
 
   const findTask = (taskId) => TASKS[taskId] || null;
   const typeName = (typeId) => TYPES[typeId].name;
+  // The Shop item a machine Coding Type needs, or null for Coding / 3D Modeling.
+  const machineFor = (typeId) => (TYPES[typeId].machine ? ITEMS[TYPES[typeId].machine] : null);
+  // A Coding Type is open if it needs no machine, or you bought its machine.
+  const typeOpen = (state, typeId) => !TYPES[typeId].machine || !!state.owned[TYPES[typeId].machine];
 
   // Picks a random line from a list. `rand` returns 0 to <1 (Math.random by default).
   const pick = (list, rand) => list[Math.floor((rand || Math.random)() * list.length)];
@@ -177,9 +181,11 @@
   }
 
   // Why a task can't be done yet, or null if it can.
+  //   { need: 'machine', machine: '3D printer' } machine not bought yet
   //   { need: 'rarity', rarity: 'Rare' }       Coding Type rarity too low
   //   { need: 'level', level: 20 }             AI skill task: Coding Type not high enough
   function taskLock(state, task) {
+    if (!typeOpen(state, task.type)) return { need: 'machine', machine: machineFor(task.type).name };
     if (task.kind === 'ai') {
       return aiSkillsUnlocked(state, task.type) ? null : { need: 'level', level: Config.AI_SKILL_UNLOCK_LEVEL };
     }
@@ -232,6 +238,7 @@
   function watchVideo(state, typeId, videoId, rand) {
     const video = VIDEOS[videoId];
     if (!video || !TYPES[typeId]) return { ok: false };
+    if (!typeOpen(state, typeId)) return { ok: false, reason: 'machine' };
     if (isMaxed(state, typeId)) return { ok: false, reason: 'maxed' };
     const minutes = videoMinutes(state, video);
     if (!fits(state, minutes)) return { ok: false, reason: 'time' };
@@ -306,18 +313,21 @@
   // ---------- Expenses ----------
 
   const sumAmounts = (list) => list.reduce((total, bill) => total + bill.amount, 0);
-  const dailyTotal = () => sumAmounts(Content.EXPENSES.daily);
-  const weeklyTotal = () => sumAmounts(Content.EXPENSES.weekly);
-  const monthlyTotal = () => sumAmounts(Content.EXPENSES.monthly);
+  // The bills you pay for a period ('daily', 'weekly', 'monthly'): machine
+  // upkeep (a bill with `needs`) only once you own that machine.
+  const periodBills = (state, period) => Content.EXPENSES[period].filter((bill) => !bill.needs || state.owned[bill.needs]);
+  const dailyTotal = (state) => sumAmounts(periodBills(state, 'daily'));
+  const weeklyTotal = (state) => sumAmounts(periodBills(state, 'weekly'));
+  const monthlyTotal = (state) => sumAmounts(periodBills(state, 'monthly'));
 
   // The bills due at the end of `day`: [{ name, amount, period }].
   function billsDue(state, day) {
-    const due = Content.EXPENSES.daily.map((bill) => ({ name: bill.name, amount: bill.amount, period: 'daily' }));
-    if (day % Config.DAYS_PER_WEEK === 0) {
-      Content.EXPENSES.weekly.forEach((bill) => due.push({ name: bill.name, amount: bill.amount, period: 'weekly' }));
-    }
+    const due = [];
+    const add = (period) => periodBills(state, period).forEach((bill) => due.push({ name: bill.name, amount: bill.amount, period }));
+    add('daily');
+    if (day % Config.DAYS_PER_WEEK === 0) add('weekly');
     if (day % DAYS_PER_MONTH === 0) {
-      Content.EXPENSES.monthly.forEach((bill) => due.push({ name: bill.name, amount: bill.amount, period: 'monthly' }));
+      add('monthly');
       if (state.aiBill > 0) due.push({ name: 'AI usage (the robot\'s allowance)', amount: state.aiBill, period: 'monthly' });
     }
     return due;
@@ -376,7 +386,7 @@
   return {
     Config, Content, Jokes,
     // state and look-ups
-    newGame, findTask, typeName, weekOf, monthOf, daysUntilWeekly, daysUntilMonthly,
+    newGame, findTask, typeName, machineFor, typeOpen, weekOf, monthOf, daysUntilWeekly, daysUntilMonthly,
     // time
     workdayMinutes, minutesLeft, fits, clockMinute,
     // levels
@@ -390,7 +400,7 @@
     // automation
     agentCount, canAutomate, isAutomated, toggleAutomation, automationDay, automationTotals,
     // expenses and days
-    dailyTotal, weeklyTotal, monthlyTotal, billsDue, endDay,
+    periodBills, dailyTotal, weeklyTotal, monthlyTotal, billsDue, endDay,
     // goal
     checkFinished,
   };

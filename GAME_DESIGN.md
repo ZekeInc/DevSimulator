@@ -16,6 +16,7 @@ Puzzle / Memory Games.
 - Upgrade a Coding Type enough and it **changes rarity**.
 - Upgrading a Coding Type **reduces the time** its tasks take.
 - **Shop** has upgrades to increase productivity.
+- **Coding Types:** Coding tasks, 3D modeling tasks, and other purchasable machine tasks.
 - **Expenses:** daily, weekly and monthly, like the real world but in a joking way.
 - **AI Usage is charged monthly.**
 
@@ -30,7 +31,10 @@ and `content.js`.
 - A week is 5 workdays and a month is 4 weeks (20 workdays). No weekends.
 
 **Coding Types, levels and rarity**
-- Six Coding Types: HTML & CSS, JavaScript, Python, SQL, Git, DevOps.
+- Five Coding Types. **Coding** and **3D Modeling** are open from the start. The machines are bought in
+  the Shop, and each one opens its Coding Type: **3D Printing** (3D printer, $800), **Laser Cutting** (laser
+  cutter, $3,000) and **CNC Milling** (CNC router, $7,000). Until then their videos and tasks are locked.
+- Each machine adds an upkeep bill while you own it (filament, router bits, a laser air filter).
 - Levels 1–20 with XP. A new rarity every 4 levels: Common (1–4), Uncommon (5–8), Rare (9–12), Epic
   (13–16), Legendary (17–20).
 - Each level above 1 cuts that type's task times by 3.5% of the base time, down to 30% at the most.
@@ -59,7 +63,7 @@ and `content.js`.
 - Each Coding Type has three videos: Short (20 min, +20 XP), Tutorial (1 h, +70 XP), Full course (3 h,
   +240 XP). Longer videos are better per minute. Videos are free; they only cost time.
 
-**Shop** (one-off purchases): desk setup (tasks faster), learning (videos shorter), longer workday, better
+**Shop** (one-off purchases): machines, desk setup (tasks faster), learning (videos shorter), longer workday, better
 pay, and AI (more agents, cheaper AI Usage, faster automated tasks; these need your first AI skill).
 
 **Money**
@@ -67,10 +71,10 @@ pay, and AI (more agents, cheaper AI Usage, faster automated tasks; these need y
 - Bills about $27 a day, $193 a week and $1,535 a month, plus the AI usage bill.
 - No game over: below $0 the credit card charges 1% a night plus a $35 overdraft fee.
 
-**Goal and ending:** an AI skill in every Coding Type. The ending pop-up shows once with some jokes and
+**Goal and ending:** an AI skill in every Coding Type, so you have to buy every machine. The ending pop-up shows once with some jokes and
 your stats; you can keep playing (and collecting money) after it.
 
-**Length:** about 35 workdays and ~265 actions for a focused player (roughly 20 minutes), with the first
+**Length:** about 31 workdays and ~235 actions for a focused player (roughly 20 minutes), with the first
 AI skill around day 11, by `node tools/balance-sim.js`.
 
 ## Ideas for later

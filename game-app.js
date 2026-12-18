@@ -161,8 +161,15 @@
 
     const list = byId('task-list');
     list.textContent = '';
-    const tasks = Economy.Content.TASKS.filter((task) =>
-      task.kind === view.kind && (view.type === ALL_TYPES || task.type === view.type));
+    // "All types" leaves out machines you don't own yet (they'd fill the list
+    // with locked tasks); choosing that type in the menu still shows them.
+    const tasks = Economy.Content.TASKS.filter((task) => task.kind === view.kind
+      && (view.type === ALL_TYPES ? Economy.typeOpen(state, task.type) : task.type === view.type));
+    const closed = Economy.Content.CODING_TYPES.filter((type) => !Economy.typeOpen(state, type.id));
+    if (view.type === ALL_TYPES && closed.length) {
+      list.appendChild(make('p', 'card-note', 'Buy machines in the Shop to open '
+        + listWords(closed.map((type) => type.name)) + '.'));
+    }
     if (view.kind === 'ai' && !tasks.some((task) => !Economy.taskLock(state, task))) {
       list.appendChild(make('p', 'empty', 'Max out a Coding Type (level ' + Config.AI_SKILL_UNLOCK_LEVEL
         + ') on Dev Tube to open its Develop Skills for AI tasks.'));
@@ -194,9 +201,7 @@
     card.appendChild(stats);
 
     if (lock) {
-      card.appendChild(make('span', 'card-note bad', lock.need === 'rarity'
-        ? 'Needs ' + lock.rarity + ' ' + Economy.typeName(task.type) + ' (Dev Tube)'
-        : 'Needs ' + Economy.typeName(task.type) + ' level ' + lock.level + ' (Dev Tube)'));
+      card.appendChild(make('span', 'card-note bad', lockText(task, lock)));
       return card;
     }
 
@@ -222,6 +227,18 @@
     }
     card.appendChild(buttons);
     return card;
+  }
+
+  // Why a task is locked, in words.
+  function lockText(task, lock) {
+    if (lock.need === 'machine') return 'Needs a ' + lock.machine + ' (Shop)';
+    if (lock.need === 'rarity') return 'Needs ' + lock.rarity + ' ' + Economy.typeName(task.type) + ' (Dev Tube)';
+    return 'Needs ' + Economy.typeName(task.type) + ' level ' + lock.level + ' (Dev Tube)';
+  }
+
+  // ['A', 'B', 'C'] → "A, B and C".
+  function listWords(words) {
+    return words.length < 2 ? words.join('') : words.slice(0, -1).join(', ') + ' and ' + words[words.length - 1];
   }
 
   function statBox(cls, label, value) {
@@ -271,6 +288,7 @@
 
   // One Coding Type: rarity, level, XP bar, and its three videos.
   function devTubeCard(type) {
+    if (!Economy.typeOpen(state, type.id)) return closedTypeCard(type);
     const skill = state.skills[type.id];
     const rarity = Economy.rarityIndex(skill.level);
     const card = make('div', 'card rarity r' + rarity);
@@ -317,6 +335,19 @@
       videos.appendChild(button);
     });
     card.appendChild(videos);
+    return card;
+  }
+
+  // A machine Coding Type you haven't bought yet: points to the Shop.
+  function closedTypeCard(type) {
+    const machine = Economy.machineFor(type.id);
+    const card = make('div', 'card locked');
+    const tags = make('span', 'card-tags');
+    tags.appendChild(make('span', 'card-title', type.name));
+    tags.appendChild(make('span', 'tag', 'Machine'));
+    card.appendChild(tags);
+    card.appendChild(make('span', 'card-note', 'Buy a ' + machine.name + ' in the Shop (' + formatMoney(machine.cost)
+      + ') to open its videos and tasks.'));
     return card;
   }
 
@@ -477,7 +508,6 @@
 
   byId('bills-open').addEventListener('click', () => {
     const rows = [];
-    const expenses = Economy.Content.EXPENSES;
     const when = {
       daily: 'every night',
       weekly: Economy.daysUntilWeekly(state.day) === 1 ? 'tonight' : 'in ' + plural(Economy.daysUntilWeekly(state.day), 'workday'),
@@ -485,7 +515,7 @@
     };
     Object.keys(PERIOD_NAMES).forEach((period) => {
       rows.push([PERIOD_NAMES[period] + ' · ' + when[period], '', 'head']);
-      expenses[period].forEach((bill) => rows.push([bill.name, formatMoney(bill.amount)]));
+      Economy.periodBills(state, period).forEach((bill) => rows.push([bill.name, formatMoney(bill.amount)]));
     });
     rows.push(['AI usage so far this month', formatMoney(state.aiBill)]);
     const ai = Economy.automationTotals(state);

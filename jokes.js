@@ -18,7 +18,7 @@
     ],
     tutorial: [
       '{type} for absolute beginners (the beginner is me)',
-      'Build a to-do app with {type}. Again.',
+      'The same beginner project in {type}. Again.',
       '{type} crash course, sponsored by a VPN',
       'I tried {type} for 30 days (it was 2 days)',
       'Every {type} concept explained with cats',
@@ -27,7 +27,7 @@
       'The complete {type} bootcamp, 2025 edition (it\'s later than 2025)',
       '{type} from zero to hero to zero again',
       '12-hour {type} masterclass, no music, one webcam',
-      'University lecture on {type}, filmed from the back row',
+      'College lecture on {type}, filmed from the back row',
       '{type}: the hard parts, by a man who sighs a lot',
     ],
   };
